@@ -10,8 +10,8 @@
   @keydown.right="next()"
   @resize.window.debounce.150ms="measure()"
 >
-  {# Colored backgrounds need breathing room; cream blends into the page so it keeps the compact spacing #}
-  <div class="{{ palette|default('cream') == 'cream' ? 'px-site-padding py-5 md:py-10' : 'px-10 md:px-24 lg:px-44 py-10 md:py-16 lg:py-20' }}">
+  {# Padding is constant across palettes so the gallery never sits flush against the article text #}
+  <div class="px-10 md:px-24 lg:px-44 py-10 md:py-16 lg:py-20">
 
     <div class="border-b border-foreground pb-1 flex items-end justify-between gap-4">
       {% if gallery_title %}
