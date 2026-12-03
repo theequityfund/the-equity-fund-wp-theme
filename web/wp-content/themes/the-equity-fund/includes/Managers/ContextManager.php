@@ -33,6 +33,7 @@ class ContextManager {
 	public function environment( $context ) {
 		$context['wp_env']        = WP_ENV;
 		$context['theme_version'] = THE_EQUITY_FUND_THEME_VERSION;
+		$context['app_css_version'] = ThemeManager::asset_version( 'dist/static/app.css' );
 		return $context;
 	}
 
