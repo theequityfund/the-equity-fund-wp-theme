@@ -10,8 +10,8 @@ jobs:
     name: Test and deploy to Kinsta environment
     runs-on: ubuntu-latest
     env:
-      SFTP_HOST: ${{ secrets.KINSTA_SFTP_HOST }}
-      SFTP_USER: ${{ secrets.KINSTA_SFTP_USER }}
+      SFTP_HOST: ${{ github.ref == 'refs/heads/main' && secrets.KINSTA_LIVE_SFTP_HOST || secrets.KINSTA_STAGING_SFTP_HOST }}
+      SFTP_USER: ${{ github.ref == 'refs/heads/main' && secrets.KINSTA_LIVE_SFTP_USER || secrets.KINSTA_STAGING_SFTP_USER }}
       SFTP_PORT: ${{ github.ref == 'refs/heads/main' && secrets.KINSTA_LIVE_SFTP_PORT || secrets.KINSTA_STAGING_SFTP_PORT }}
 
     steps:
