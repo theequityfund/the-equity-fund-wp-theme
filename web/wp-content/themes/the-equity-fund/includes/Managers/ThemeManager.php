@@ -53,6 +53,28 @@ class ThemeManager {
 	}
 
 	/**
+	 * Cache-busting version for a built asset.
+	 *
+	 * Uses the file's mtime instead of the theme version: assets are served with a
+	 * 1-year max-age, so a version that only changes on manual bumps leaves browsers
+	 * running stale JS against fresh HTML.
+	 *
+	 * @param string $relative_path Path relative to the theme root, e.g. 'dist/static/app.js'.
+	 *
+	 * @return string
+	 */
+	public static function asset_version( string $relative_path ): string {
+		$mtime = @filemtime( THE_EQUITY_FUND_THEME_PATH . $relative_path );
+
+		if ( false === $mtime ) {
+			error_log( sprintf( '[ThemeManager::asset_version] Missing asset %s, falling back to theme version.', $relative_path ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+			return THE_EQUITY_FUND_THEME_VERSION;
+		}
+
+		return (string) $mtime;
+	}
+
+	/**
 	 * Enqueue javascript using WordPress
 	 *
 	 * @return void
@@ -61,10 +83,10 @@ class ThemeManager {
 		// Remove default Gutenberg CSS.
 		wp_deregister_style( 'wp-block-library' );
 
-		wp_enqueue_script( 'vendor', THE_EQUITY_FUND_THEME_URL . '/dist/static/vendor.js', array(), THE_EQUITY_FUND_THEME_VERSION, true );
+		wp_enqueue_script( 'vendor', THE_EQUITY_FUND_THEME_URL . '/dist/static/vendor.js', array(), self::asset_version( 'dist/static/vendor.js' ), true );
 
-		// Enqueue custom JS file, with cache busting.
-		wp_enqueue_script( 'script.js', THE_EQUITY_FUND_THEME_URL . '/dist/static/app.js', array(), THE_EQUITY_FUND_THEME_VERSION, true );
+		// Version comes from the file's mtime, so every build gets a new URL.
+		wp_enqueue_script( 'script.js', THE_EQUITY_FUND_THEME_URL . '/dist/static/app.js', array(), self::asset_version( 'dist/static/app.js' ), true );
 	}
 
 	/**
@@ -73,9 +95,9 @@ class ThemeManager {
 	 * @return void
 	 */
 	public function enqueue_admin_scripts() {
-		wp_enqueue_style( 'admin-styles', THE_EQUITY_FUND_THEME_URL . '/dist/static/admin.css', array(), THE_EQUITY_FUND_THEME_VERSION );
-		wp_enqueue_script( 'vendor', THE_EQUITY_FUND_THEME_URL . '/dist/static/vendor.js', array(), THE_EQUITY_FUND_THEME_VERSION, false );
-		wp_enqueue_script( 'admin.js', THE_EQUITY_FUND_THEME_URL . '/dist/static/admin.js', array(), THE_EQUITY_FUND_THEME_VERSION, false );
+		wp_enqueue_style( 'admin-styles', THE_EQUITY_FUND_THEME_URL . '/dist/static/admin.css', array(), self::asset_version( 'dist/static/admin.css' ) );
+		wp_enqueue_script( 'vendor', THE_EQUITY_FUND_THEME_URL . '/dist/static/vendor.js', array(), self::asset_version( 'dist/static/vendor.js' ), false );
+		wp_enqueue_script( 'admin.js', THE_EQUITY_FUND_THEME_URL . '/dist/static/admin.js', array(), self::asset_version( 'dist/static/admin.js' ), false );
 	}
 
 	/**
