@@ -937,12 +937,6 @@
       aspect-ratio: var(--ar, auto);
       object-fit: cover;
     }
-
-    /* Zero intrinsic width so long captions wrap to the image instead of widening the slide */
-    [data-block='image-gallery'] figcaption {
-      width: 0;
-      min-width: 100%;
-    }
   }
 }
 
