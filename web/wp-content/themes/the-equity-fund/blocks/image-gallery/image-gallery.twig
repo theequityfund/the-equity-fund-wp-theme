@@ -56,7 +56,7 @@
         {% for slide in gallery_slides %}
           {% set img = get_image(slide.image) %}
           <figure
-            class="shrink-0 w-[85%] md:w-[70%] transition-opacity duration-500"
+            class="shrink-0 w-[85%] md:w-auto transition-opacity duration-500"
             :class="current === {{ loop.index0 }} ? 'opacity-100' : 'opacity-40'"
             role="group"
             aria-roledescription="slide"
@@ -73,30 +73,39 @@
               @click="openLightbox($el)"
             >
               <img
-                class="block w-full h-auto"
+                class="block w-full h-auto md:w-auto md:max-w-full md:h-[600px]"
                 src="{{ img.src }}"
                 srcset="{{ img.srcset }}"
                 sizes="auto"
-                {% if img.width and img.height %}width="{{ img.width }}" height="{{ img.height }}"{% endif %}
+                {# Explicit ratio: with sizes="auto" and an explicit height, Chrome otherwise derives a bogus intrinsic width and the slide spans the whole track #}
+                {% if img.width and img.height %}width="{{ img.width }}" height="{{ img.height }}" style="--ar: {{ img.width }} / {{ img.height }}"{% endif %}
                 alt="{{ slide.caption|default(img.alt) }}"
                 {% if loop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}
               />
             </button>
 
-            {% if slide.caption or slide.credit %}
-              <figcaption class="pt-2 flex flex-col gap-1">
-                {% if slide.caption %}
-                  <span class="font-sans-narrow text-basic-text">{{ slide.caption }}</span>
-                {% endif %}
-                {% if slide.credit %}
-                  <span class="font-sans-narrow text-base font-bold leading-[1.3]">Credit: {{ slide.credit }}</span>
-                {% endif %}
-              </figcaption>
-            {% endif %}
           </figure>
         {% endfor %}
       </div>
     </div>
+
+    {# Captions live outside the track so a long one can't narrow-wrap under a slim image; only the active slide's is shown #}
+    {% for slide in gallery_slides %}
+      {% if slide.caption or slide.credit %}
+        <div
+          class="pt-3 md:pt-5 flex flex-col gap-1"
+          x-show="current === {{ loop.index0 }}"
+          {% if not loop.first %}x-cloak{% endif %}
+        >
+          {% if slide.caption %}
+            <span class="font-sans-narrow text-basic-text">{{ slide.caption }}</span>
+          {% endif %}
+          {% if slide.credit %}
+            <span class="font-sans-narrow text-base font-bold leading-[1.3]">Credit: {{ slide.credit }}</span>
+          {% endif %}
+        </div>
+      {% endif %}
+    {% endfor %}
 
     {% if gallery_slides|length > 1 %}
       <ul class="flex justify-center gap-2 pt-4 list-none p-0 m-0">
