@@ -56,7 +56,7 @@
         {% for slide in gallery_slides %}
           {% set img = get_image(slide.image) %}
           <figure
-            class="shrink-0 w-[85%] md:w-[70%] transition-opacity duration-500"
+            class="shrink-0 w-[85%] md:w-auto transition-opacity duration-500"
             :class="current === {{ loop.index0 }} ? 'opacity-100' : 'opacity-40'"
             role="group"
             aria-roledescription="slide"
@@ -73,11 +73,12 @@
               @click="openLightbox($el)"
             >
               <img
-                class="block w-full h-auto"
+                class="block w-full h-auto md:w-auto md:max-w-full md:h-[600px]"
                 src="{{ img.src }}"
                 srcset="{{ img.srcset }}"
                 sizes="auto"
-                {% if img.width and img.height %}width="{{ img.width }}" height="{{ img.height }}"{% endif %}
+                {# Explicit ratio: with sizes="auto" and an explicit height, Chrome otherwise derives a bogus intrinsic width and the slide spans the whole track #}
+                {% if img.width and img.height %}width="{{ img.width }}" height="{{ img.height }}" style="--ar: {{ img.width }} / {{ img.height }}"{% endif %}
                 alt="{{ slide.caption|default(img.alt) }}"
                 {% if loop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}
               />

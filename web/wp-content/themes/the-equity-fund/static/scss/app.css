@@ -909,14 +909,40 @@
 
 /*
  * Image gallery
- * Uniform 3:2 frame: the width/height attributes would otherwise give each
- * image its native ratio, so portrait photos become extremely tall.
+ * Mobile: uniform 3:2 frame, because the width/height attributes would
+ * otherwise give each image its native ratio and portraits get extremely tall.
+ * md+: height is capped at 600px and width follows each image's crop, so
+ * slides vary in width (image-gallery.js measures offsetLeft, so that's safe).
  */
 @layer components {
   [data-block='image-gallery'] figure img {
     @apply w-full object-cover;
     aspect-ratio: 3 / 2;
     max-height: 70vh;
+  }
+
+  @media (min-width: 768px) {
+    [data-block='image-gallery'] figure {
+      width: auto;
+      max-width: 85%;
+    }
+
+    [data-block='image-gallery'] figure img {
+      width: auto;
+      max-width: 100%;
+      /* Explicit height (not just max-height) so the figure's shrink-to-fit
+         width is derived from the image ratio, not its 1800px+ intrinsic width */
+      height: 600px;
+      max-height: none;
+      aspect-ratio: var(--ar, auto);
+      object-fit: cover;
+    }
+
+    /* Zero intrinsic width so long captions wrap to the image instead of widening the slide */
+    [data-block='image-gallery'] figcaption {
+      width: 0;
+      min-width: 100%;
+    }
   }
 }
 
