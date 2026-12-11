@@ -909,16 +909,15 @@
 
 /*
  * Image gallery
- * Mobile: uniform 3:2 frame, because the width/height attributes would
- * otherwise give each image its native ratio and portraits get extremely tall.
+ * Mobile: full image at its native ratio (--ar is set per image in the twig),
+ * 3:2 only as a fallback when dimensions are unknown.
  * md+: height is capped at 600px and width follows each image's crop, so
  * slides vary in width (image-gallery.js measures offsetLeft, so that's safe).
  */
 @layer components {
   [data-block='image-gallery'] figure img {
     @apply w-full object-cover;
-    aspect-ratio: 3 / 2;
-    max-height: 70vh;
+    aspect-ratio: var(--ar, 3 / 2);
   }
 
   @media (min-width: 768px) {
