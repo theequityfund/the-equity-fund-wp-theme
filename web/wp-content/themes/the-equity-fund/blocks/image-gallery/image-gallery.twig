@@ -78,7 +78,7 @@
                 srcset="{{ img.srcset }}"
                 sizes="auto"
                 {# Explicit ratio: with sizes="auto" and an explicit height, Chrome otherwise derives a bogus intrinsic width and the slide spans the whole track #}
-                {% if img.width and img.height %}width="{{ img.width }}" height="{{ img.height }}" style="--ar: {{ img.width }} / {{ img.height }}"{% endif %}
+                {% if img.width and img.height %}width="{{ img.width }}" height="{{ img.height }}" style="--ar: {{ img.width }} / {{ img.height }}" data-orientation="{{ img.width > img.height ? 'landscape' : 'portrait' }}"{% endif %}
                 alt="{{ slide.caption|default(img.alt) }}"
                 {% if loop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}
               />
