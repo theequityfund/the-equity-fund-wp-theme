@@ -909,14 +909,40 @@
 
 /*
  * Image gallery
- * Uniform 3:2 frame: the width/height attributes would otherwise give each
- * image its native ratio, so portrait photos become extremely tall.
+ * Mobile: every slide uses the same 4:5 frame so heights match. Portraits fill
+ * it (a slightly taller one is cropped a little); landscapes are letterboxed.
+ * md+: height is capped at 600px and width follows each image's crop, so
+ * slides vary in width (image-gallery.js measures offsetLeft, so that's safe).
  */
 @layer components {
   [data-block='image-gallery'] figure img {
     @apply w-full object-cover;
-    aspect-ratio: 3 / 2;
-    max-height: 70vh;
+    aspect-ratio: 4 / 5;
+  }
+
+  /* Landscape images keep their full frame (letterboxed) instead of losing ~40% of their width to the portrait crop */
+  [data-block='image-gallery'] figure img[data-orientation='landscape'] {
+    object-fit: contain;
+    background: color-mix(in srgb, currentColor 8%, transparent);
+  }
+
+  @media (min-width: 768px) {
+    [data-block='image-gallery'] figure {
+      width: auto;
+      max-width: 85%;
+    }
+
+    [data-block='image-gallery'] figure img {
+      width: auto;
+      max-width: 100%;
+      /* Explicit height (not just max-height) so the figure's shrink-to-fit
+         width is derived from the image ratio, not its 1800px+ intrinsic width */
+      height: 600px;
+      max-height: none;
+      aspect-ratio: var(--ar, auto);
+      object-fit: cover;
+      background: none;
+    }
   }
 }
 
